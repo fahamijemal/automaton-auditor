@@ -1,0 +1,49 @@
+[project]
+name = "automaton-auditor"
+version = "1.0.0"
+description = "FDE Week 2 — Digital Courtroom: Hierarchical LangGraph Swarm for Autonomous Code Governance"
+requires-python = ">=3.11"
+
+dependencies = [
+    # LangGraph orchestration
+    "langgraph>=0.2.0",
+    "langchain>=0.3.0",
+    "langchain-core>=0.3.0",
+
+    # Google Gemini (primary LLM provider)
+    "langchain-google-genai>=2.0.0",
+    "google-generativeai>=0.8.0",
+
+    # Typed state & validation
+    "pydantic>=2.0.0",
+
+    # PDF parsing (RAG-lite — DocAnalyst + VisionInspector)
+    "pdfplumber>=0.11.0",
+    "pypdf>=4.0.0",
+
+    # Environment & observability
+    "python-dotenv>=1.0.0",
+    "langsmith>=0.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

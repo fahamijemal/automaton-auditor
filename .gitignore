@@ -1,0 +1,29 @@
+# Environment
+.env
+.env.local
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Audit outputs (add specific reports you want to track)
+audit_report.md
+
+# Temporary clones (never commit cloned repos)
+/tmp/
