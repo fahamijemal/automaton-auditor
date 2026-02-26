@@ -1,0 +1,148 @@
+{
+  "version": "1.0",
+  "name": "FDE Week 2 — Automaton Auditor Rubric",
+  "description": "Machine-readable constitution for the Digital Courtroom. Detectives collect evidence per forensic protocols; Judges cite these standards in verdicts.",
+  "dimensions": [
+    {
+      "id": "git_forensics",
+      "name": "Git History & Development Process",
+      "max_score": 5,
+      "description": "Evaluates the commit history for evidence of iterative, progressive development rather than bulk upload.",
+      "forensic_protocol": "RepoInvestigator Protocol C",
+      "scoring": {
+        "5": "More than 5 commits with clear progression: Environment Setup → Tool Engineering → Graph Orchestration. Atomic commits with descriptive messages.",
+        "4": "4-5 commits showing clear progression across at least 2 development phases.",
+        "3": "3-4 commits, partial progression evident but phases are blurred or sparse.",
+        "2": "2 commits — minimal evidence of iterative development.",
+        "1": "Single 'init' commit or monolithic bulk upload of all code at once."
+      },
+      "prosecutor_violations": [
+        "Single commit containing all code",
+        "Commit messages like 'add all files', 'initial commit', 'bulk upload'",
+        "No evidence of phase progression (no setup → tools → graph)"
+      ]
+    },
+    {
+      "id": "state_management",
+      "name": "State Management Rigor (Pydantic & Reducers)",
+      "max_score": 5,
+      "description": "Evaluates whether the AgentState uses Pydantic BaseModel or TypedDict with Annotated reducers to prevent parallel write conflicts.",
+      "forensic_protocol": "RepoInvestigator Protocol A",
+      "scoring": {
+        "5": "Full Pydantic BaseModel or TypedDict with Annotated[..., operator.add/ior] reducers. Evidence and JudicialOpinion fields present. No plain dicts for complex state.",
+        "4": "TypedDict or Pydantic state present with reducers. Minor typing gaps.",
+        "3": "State class exists but uses plain Python dicts for nested state (Technical Debt ruling).",
+        "2": "Partial typed state — some fields typed, others are raw strings/dicts.",
+        "1": "No typed state. Pure dict passed between nodes."
+      },
+      "prosecutor_violations": [
+        "Plain dict used as AgentState",
+        "No Annotated reducers — parallel agents will overwrite each other",
+        "Missing Evidence or JudicialOpinion collections in state"
+      ],
+      "tech_lead_precedent": "Pydantic Rigor vs. Dict Soups — plain dicts for complex state = Technical Debt = Score 3 max"
+    },
+    {
+      "id": "langgraph_architecture",
+      "name": "LangGraph Graph Orchestration",
+      "max_score": 5,
+      "description": "Evaluates whether the StateGraph implements genuine parallel fan-out/fan-in architecture rather than a linear pipeline.",
+      "forensic_protocol": "RepoInvestigator Protocol B",
+      "scoring": {
+        "5": "True parallel fan-out: START → [Detective1 || Detective2 || Detective3] → Aggregator → [Judge1 || Judge2 || Judge3] → ChiefJustice. AST confirms multi-edge fan-out.",
+        "4": "Parallel detectives OR parallel judges (not both). Architecture mostly correct.",
+        "3": "Some parallel structure attempted but incomplete. One layer is parallel.",
+        "2": "Linear pipeline with StateGraph but no parallel execution.",
+        "1": "Linear pipeline OR single LLM chain masquerading as a graph. Charge: Orchestration Fraud."
+      },
+      "prosecutor_violations": [
+        "Linear flow: A → B → C → D — Charge: Orchestration Fraud — Max Score: 1",
+        "StateGraph instantiated but nodes connected in sequence only",
+        "No EvidenceAggregator fan-in node before judges"
+      ],
+      "tech_lead_precedent": "Rule of Functionality: Tech Lead confirmation of modular, working architecture carries highest weight for this criterion"
+    },
+    {
+      "id": "safe_tool_engineering",
+      "name": "Safe & Sandboxed Tool Engineering",
+      "max_score": 5,
+      "description": "Evaluates whether git cloning and file operations are performed safely in sandboxed temp directories without raw os.system calls.",
+      "forensic_protocol": "RepoInvestigator Protocol: Safe Tool Engineering",
+      "scoring": {
+        "5": "tempfile.TemporaryDirectory() used for all clone operations. subprocess with capture_output and timeout. No raw os.system. Full error handling.",
+        "4": "Sandboxed cloning with minor gaps in error handling.",
+        "3": "Some sandboxing but inconsistent. Partial error handling.",
+        "2": "No sandboxing but subprocess used (not os.system).",
+        "1": "Raw os.system() calls with unsanitised user input. Security vulnerability confirmed."
+      },
+      "prosecutor_violations": [
+        "os.system(f'git clone {user_input}') — critical security violation",
+        "No tempfile isolation — cloning to current directory",
+        "No timeout on subprocess calls"
+      ],
+      "security_rule": "Rule of Security: Confirmed os.system with unsanitised input caps total score at 3"
+    },
+    {
+      "id": "judicial_nuance",
+      "name": "Judicial Layer: Structured Output & Dialectical Process",
+      "max_score": 5,
+      "description": "Evaluates whether the three judge personas use .with_structured_output() bound to JudicialOpinion schema and execute the dialectical process.",
+      "forensic_protocol": "RepoInvestigator Protocol: Structured Output",
+      "scoring": {
+        "5": "All three judges (Prosecutor, Defense, TechLead) use .with_structured_output(JudicialOpinion). Judges run in parallel. Each has distinct persona system prompt. Retry on parse error.",
+        "4": "Structured output enforced, parallel execution, minor persona differentiation gaps.",
+        "3": "Structured output used but judges run sequentially, or only one/two judges implemented.",
+        "2": "Judges exist but return freeform text without Pydantic validation. Charge: Hallucination Liability.",
+        "1": "No separate judge nodes. Single LLM call grades everything. No dialectical process."
+      },
+      "prosecutor_violations": [
+        "Judge returns free text — Charge: Hallucination Liability — Max Score: 2",
+        "No distinct judge personas (all judges use same system prompt)",
+        "Judges run sequentially instead of in parallel"
+      ]
+    },
+    {
+      "id": "chief_justice_synthesis",
+      "name": "Supreme Court: Synthesis & Conflict Resolution",
+      "max_score": 5,
+      "description": "Evaluates whether the ChiefJustice node applies hardcoded deterministic rules before LLM synthesis and produces structured FinalVerdict objects.",
+      "forensic_protocol": "Layer 3: Supreme Court",
+      "scoring": {
+        "5": "ChiefJustice applies all three hardcoded rules (Security, Evidence, Functionality). Handles high-variance conflicts. Produces FinalVerdict with dissent summary and remediation.",
+        "4": "Rules implemented, FinalVerdict produced. Missing one hardcoded rule or remediation detail.",
+        "3": "ChiefJustice exists and synthesises, but no hardcoded rules — pure LLM averaging.",
+        "2": "Simple score averaging without synthesis or dissent summary.",
+        "1": "No ChiefJustice node. Scores not synthesised."
+      }
+    },
+    {
+      "id": "report_quality",
+      "name": "Audit Report Quality & Structure",
+      "max_score": 5,
+      "description": "Evaluates whether the final output is a structured Markdown report with Executive Summary, Criterion Breakdown, and Remediation Plan.",
+      "forensic_protocol": "Phase 4: Report Generation",
+      "scoring": {
+        "5": "Full Markdown report: Executive Summary + Scorecard table + Criterion Breakdown (with dissent) + Remediation Plan with file-level instructions. Saved to file.",
+        "4": "Structured report with all sections but minor formatting or detail gaps.",
+        "3": "Report exists with some structure but missing key sections.",
+        "2": "Plain text output without structure.",
+        "1": "Console print only. No file output."
+      }
+    },
+    {
+      "id": "theoretical_depth",
+      "name": "Report Theoretical Depth & Concept Verification",
+      "max_score": 5,
+      "description": "Evaluates whether the submitted PDF report demonstrates deep architectural understanding of key concepts vs. buzzword dropping.",
+      "forensic_protocol": "DocAnalyst Protocol A & B",
+      "scoring": {
+        "5": "All four concepts (Dialectical Synthesis, Fan-In/Fan-Out, Metacognition, State Synchronization) explained architecturally with specific implementation details. No hallucinated file paths.",
+        "4": "3 of 4 concepts explained architecturally. Claimed file paths mostly verified.",
+        "3": "Concepts mentioned with some explanation. 1-2 hallucinated file paths.",
+        "2": "Concepts present as buzzwords only. Multiple hallucinated paths.",
+        "1": "No PDF submitted or concepts entirely absent."
+      },
+      "hallucination_rule": "If DocAnalyst finds hallucinated file paths that don't exist in repo, Defense is overruled on this criterion"
+    }
+  ]
+}
